@@ -1,0 +1,73 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: scraperlead-postgres
+    environment:
+      POSTGRES_DB: scraperlead
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d scraperlead"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: scraperlead-web
+    env_file:
+      - .env.example
+      - apps/web/.env.example
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: http://api:4000
+    command: pnpm --filter @scraperlead/web dev -- -H 0.0.0.0 -p 3000
+    depends_on:
+      api:
+        condition: service_started
+    ports:
+      - "3000:3000"
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: scraperlead-api
+    env_file:
+      - .env.example
+      - apps/api/.env.example
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/scraperlead
+    command: pnpm --filter @scraperlead/api dev
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "4000:4000"
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: scraperlead-worker
+    env_file:
+      - .env.example
+      - services/worker/.env.example
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/scraperlead
+    command: pnpm --filter @scraperlead/worker dev
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "4500:4500"
+
+volumes:
+  postgres-data:

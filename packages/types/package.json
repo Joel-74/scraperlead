@@ -1,0 +1,18 @@
+{
+  "name": "@scraperlead/types",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc --project tsconfig.json",
+    "lint": "eslint .",
+    "typecheck": "tsc --project tsconfig.json --noEmit",
+    "test": "node -e \"console.log('No tests in @scraperlead/types yet')\""
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  }
+}

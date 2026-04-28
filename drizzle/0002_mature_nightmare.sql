@@ -1,0 +1,1 @@
+ALTER TABLE "discovered_urls" DROP COLUMN "query";

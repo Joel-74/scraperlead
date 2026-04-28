@@ -1,0 +1,17 @@
+{
+  "extends": "../../packages/config/tsconfig.node.json",
+  "compilerOptions": {
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "outDir": "./dist",
+    "types": ["node"],
+    "baseUrl": ".",
+    "paths": {
+      "@scraperlead/types": [
+        "../../packages/types/src/index.ts"
+      ]
+    }
+  },
+  "include": ["src/**/*.ts", "../../packages/types/src/**/*.ts"],
+  "exclude": ["node_modules", "dist"]
+}
